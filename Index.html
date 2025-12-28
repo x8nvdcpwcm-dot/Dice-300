@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dice to 300</title>
+<style>
+  body {
+    font-family: sans-serif;
+    text-align: center;
+    padding: 20px;
+    background: #f2f2f2;
+  }
+  h1 { font-size: 2em; margin-bottom: 10px; }
+  #position { font-size: 3em; margin: 10px 0; }
+  #lastRoll { font-size: 1.5em; margin: 5px 0; }
+  #streak { margin: 5px 0; }
+  #message { color: gray; margin: 10px 0; }
+  #difficultyBar {
+    height: 20px;
+    width: 100%;
+    background: #eee;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 15px 0;
+  }
+  #difficultyFill {
+    height: 100%;
+    background: green;
+    width: 0%;
+    transition: width 0.3s;
+  }
+  button {
+    font-size: 1.5em;
+    padding: 15px 30px;
+    border: none;
+    border-radius: 10px;
+    background: #007aff;
+    color: white;
+  }
+  button:disabled { background: #aaa; }
+</style>
+</head>
+<body>
+
+<h1>🎲 Dice to 300</h1>
+<div>Position</div>
+<div id="position">0</div>
+
+<div id="difficultyBar"><div id="difficultyFill"></div></div>
+
+<div id="lastRoll">Last Roll: 0</div>
+<div id="streak">Streak: 0</div>
+<div id="message">Roll the dice!</div>
+
+<button id="rollButton">ROLL</button>
+
+<script>
+let position = 0;
+let streak = 0;
+const target = 300;
+
+const positionEl = document.getElementById('position');
+const lastRollEl = document.getElementById('lastRoll');
+const streakEl = document.getElementById('streak');
+const messageEl = document.getElementById('message');
+const difficultyFill = document.getElementById('difficultyFill');
+const rollButton = document.getElementById('rollButton');
+
+function rollDice() {
+  rollButton.disabled = true;
+  messageEl.textContent = 'Rolling...';
+
+  setTimeout(() => {
+    const distance = target - position;
+    const level = Math.max(1, Math.floor(position / 50));
+
+    const dice = [-18,-15,-12,-9,-6,-3,3,6,9,12,15,18];
+    let bag = [];
+
+    const posWeight = Math.max(1, Math.floor(distance / (12*level)));
+    const negWeight = 22 + level*5;
+
+    dice.forEach(val => {
+      if(val > 0){
+        for(let i=0;i<posWeight;i++) bag.push(val);
+      } else {
+        for(let i=0;i<negWeight;i++) bag.push(val);
+      }
+    });
+
+    let roll = bag[Math.floor(Math.random()*bag.length)];
+    lastRollEl.textContent = 'Last Roll: ' + roll;
+    position += roll;
+
+    if(roll > 0) streak++; else streak = 0;
+    streakEl.textContent = 'Streak: ' + streak;
+
+    // Cursed squares
+    if(position >= 280 && position < 300){
+      position -= Math.floor(Math.random() * 15 + 5);
+      messageEl.textContent = '☠️ Cursed square!';
+    } else if(position > target){
+      let penalty = Math.floor((position-target)/2);
+      position -= penalty;
+      messageEl.textContent = 'Overshot! Penalty −'+penalty;
+    } else if(position >= target){
+      messageEl.textContent = '🏆 Victory!';
+    } else {
+      messageEl.textContent = roll > 0 ? 'Good roll!' : 'Ouch...';
+    }
+
+    if(position < 0) position = 0;
+    positionEl.textContent = position;
+    difficultyFill.style.width = Math.min(100, position/target*100) + '%';
+    rollButton.disabled = false;
+  }, 400);
+}
+
+rollButton.addEventListener('click', rollDice);
+</script>
+
+</body>
+</html>
